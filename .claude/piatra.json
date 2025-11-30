@@ -1,0 +1,13 @@
+{
+  "client": {
+    "id": "941bf6cd-fd0f-42bb-b59b-768d9a633a95",
+    "name": "Ashley Knight",
+    "email": "asheknight@gmail.com"
+  },
+  "project": {
+    "id": "fee4e05d-8c75-4e01-a1ae-d1531dea3995",
+    "name": "k72",
+    "status": "active"
+  },
+  "configured_at": "2025-11-30T02:46:14.608680+00:00"
+}
