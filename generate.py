@@ -184,8 +184,17 @@ def extract_shell_structure(cells, title, sheet_bg_color, title_bg_color, title_
     # SHELL SCHEDULE (columns B-I, starting row 8)
     # Row 8 = weekday headers
     # Subsequent rows alternate between: week title, dates, badge rows (multiple), blank rows
+
+    # Check for note in B34 (row index 33)
+    shell_schedule_note = None
+    if len(cells) > 33 and len(cells[33]) > 1:
+        note_val = cells[33][1]['value'].strip()
+        if note_val.startswith('NOTE:'):
+            shell_schedule_note = note_val
+
     shell_schedule = {
-        'weeks': []
+        'weeks': [],
+        'note': shell_schedule_note
     }
 
     current_week = None
@@ -364,7 +373,7 @@ def extract_sheet_structure(sheet_name, cells, raw_data):
     title_bg_color = None
     title_text_color = None
     if len(cells) > 1 and len(cells[1]) > 1:
-        title = cells[1][1]['value'].strip('~').strip()
+        title = cells[1][1]['value'].strip()
         title_bg_color = cells[1][1].get('bg_color')
         title_text_color = cells[1][1].get('text_color')
 

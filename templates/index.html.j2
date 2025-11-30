@@ -143,7 +143,8 @@
         }
 
         .welcome-card .card-title {
-            color: {{ theme.primary }};
+            color: #fabb04;
+            text-shadow: 0 0 8px rgba(11, 83, 148, 0.9), 0 0 16px rgba(11, 83, 148, 0.6);
         }
 
         .dropdown-menu {
@@ -167,11 +168,11 @@
         }
 
         .navbar-logo {
-            height: 120px;
+            height: 96px;
             width: auto;
             position: fixed;
             top: 0;
-            left: 1rem;
+            left: 0.25rem;
             z-index: 1050;
         }
 
@@ -179,7 +180,7 @@
             color: #fabb04 !important;
             display: inline-flex;
             align-items: center;
-            margin-left: 130px;
+            margin-left: 105px;
         }
 
         .navbar-brand-text {
@@ -304,6 +305,39 @@
             .data-table td {
                 padding: 6px 8px;
             }
+
+            .shell-tables .row {
+                flex-direction: column;
+            }
+
+            .shell-tables .col-md-7,
+            .shell-tables .col-md-5 {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .shell-tables h3 {
+                padding: 0 1rem;
+            }
+
+            .shell-tables .alert {
+                margin: 0 1rem 1rem 1rem;
+            }
+
+            .shell-week,
+            .convoy-table,
+            .research-plan {
+                overflow-x: auto;
+                display: block;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .shell-schedule-table,
+            .convoy-table {
+                min-width: 600px;
+                margin: 0 auto;
+            }
         }
     </style>
 </head>
@@ -351,13 +385,6 @@
                                 <div class="card welcome-card" style="background-image: url('static/images/cards/card-{{ '%02d' % ((card_index.value - 1) % 10 + 1) }}.png');" onclick="showSheet('sheet-{{ loop.index }}', '{{ sheet.name }}', '{{ sheet.structure.title|replace("'", "\\'") }}')">
                                     <div class="card-body">
                                         <h5 class="card-title">{{ sheet.structure.title }}</h5>
-                                        <p class="card-text">
-                                            {% if sheet.structure.type == 'markdown' %}
-                                                Content page
-                                            {% elif sheet.structure.type == 'table' %}
-                                                {{ sheet.structure.data|length }} rows
-                                            {% endif %}
-                                        </p>
                                     </div>
                                 </div>
                                 {% set card_index.value = card_index.value + 1 %}
@@ -420,6 +447,11 @@
                                     <!-- SHELL SCHEDULE -->
                                     <div class="col-md-7">
                                         <h3 class="text-center mb-3">SHELL SCHEDULE</h3>
+                                        {% if sheet.structure.shell_schedule.note %}
+                                        <div class="alert alert-warning mb-3">
+                                            <small>{{ sheet.structure.shell_schedule.note }}</small>
+                                        </div>
+                                        {% endif %}
                                         {% for week in sheet.structure.shell_schedule.weeks %}
                                         <div class="shell-week mb-4">
                                             <h4 class="text-center week-title">{{ week.title }}</h4>
@@ -586,34 +618,6 @@
                 navigatePrev();
             }
         });
-
-        // Touch swipe navigation (mobile)
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        document.addEventListener('touchstart', function(e) {
-            touchStartX = e.changedTouches[0].screenX;
-        }, false);
-
-        document.addEventListener('touchend', function(e) {
-            touchEndX = e.changedTouches[0].screenX;
-            handleSwipe();
-        }, false);
-
-        function handleSwipe() {
-            const swipeThreshold = 50;
-            const diff = touchStartX - touchEndX;
-
-            if (Math.abs(diff) > swipeThreshold) {
-                if (diff > 0) {
-                    // Swiped left - go to next
-                    navigateNext();
-                } else {
-                    // Swiped right - go to previous
-                    navigatePrev();
-                }
-            }
-        }
     </script>
 </body>
 </html>

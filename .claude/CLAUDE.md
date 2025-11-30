@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Client**: Ashley Knight (asheknight@gmail.com)
 - **Status**: Active
 - **Repository**: git@github.com:piatra-automation/k72.git
+- **Main Branch**: master
 
 ## PIATRA Integration
 
@@ -68,6 +69,18 @@ All sheets follow this layout:
 **Sheet Types:**
 - **WELCOME**: Skipped, custom landing page generated instead (also used for color theming)
 - **INTRO**: Markdown content rendered from cells
+- **SHELL** (case-insensitive): Custom dual-table layout with special parsing
+  - **SHELL SCHEDULE**: Weekly schedule with dates and badges
+    - Row 6: Table titles
+    - Row 8: Weekday headers (Monday-Sunday)
+    - Row 34 (B34): Optional NOTE displayed before first week
+    - Repeating pattern: Week title row, dates row, badge rows (multiple), blank separator
+    - Badges displayed as list items under each date
+    - Mobile: Tables centered with horizontal scroll, overflow on both sides
+  - **CONVOY SCHEDULE**: Player assignments by group
+    - 6 groups (G1-G6) with 3 players each (A, B, C)
+    - Includes NOTE section and RESEARCH PLAN list
+    - Mobile: Centered with horizontal scroll
 - **Table sheets**: Tabular data with optional notes section at bottom
 
 ### Smart Template System
@@ -83,7 +96,7 @@ The `generate.py` script extracts structured data from each sheet:
 Generated site features:
 - **Logo integration**:
   - Uses `logo_b.png` for both desktop and mobile
-  - Desktop/tablet: Logo positioned fixed in top-left corner (120px height, outside navbar)
+  - Desktop/tablet: Logo positioned fixed in top-left corner (96px height, 0.25rem padding, outside navbar)
     - Navbar text offset to avoid logo overlap
     - Reduced navbar padding (0.25rem vertical) for compact appearance
   - Mobile: Logo hidden from fixed position, shown hero-style on HOME page (200px max width)
@@ -92,11 +105,12 @@ Generated site features:
   - Cards use images from `static/images/cards/card-01.png` through `card-10.png`
   - Cycles through images if more than 10 sheets
   - 12px rounded borders with golden glow effect on hover (#fbbb07)
-  - Title and subtitle removed for cleaner card display
+  - Title styled with WELCOME sheet colors: #fabb04 text with #0b5394 diffused shadow
+  - Subtitle removed for cleaner card display
 - **Navigation**:
   - Dropdown menu (background #8d7cc3, text #fbbb07)
   - Desktop: Arrow keys (←/→) navigate between sheets
-  - Mobile: Swipe left/right to navigate between sheets
+  - Mobile: Swipe navigation disabled to allow horizontal scrolling of wide tables
   - Sheet names used in dropdown, titles in navbar
 - Mobile-responsive Bootstrap layout with Oswald font
 - Background image (pac.webp) with semi-transparent overlay (42.5% opacity)
