@@ -83,6 +83,24 @@
             border-radius: 0.25rem;
         }
 
+        .alert-info {
+            background-color: rgba(13, 202, 240, 0.2);
+            border-left: 4px solid #0dcaf0;
+            border-radius: 0.25rem;
+            color: #055160;
+        }
+
+        .alert-warning {
+            background-color: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #ffc107;
+            border-radius: 0.25rem;
+            color: #664d03;
+        }
+
+        .alert p:last-child {
+            margin-bottom: 0;
+        }
+
         .markdown-content p {
             margin-bottom: 1rem;
         }
@@ -174,13 +192,14 @@
             top: 0;
             left: 0.25rem;
             z-index: 1050;
+            cursor: pointer;
         }
 
         .navbar-brand {
             color: #fabb04 !important;
             display: inline-flex;
             align-items: center;
-            margin-left: 105px;
+            margin-left: 170px;
         }
 
         .navbar-brand-text {
@@ -248,10 +267,16 @@
 
         .convoy-table {
             font-size: 0.9rem;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .convoy-table td,
+        .convoy-table th {
+            background-color: transparent !important;
         }
 
         .group-label {
-            background-color: #134f5c;
+            background-color: #134f5c !important;
             color: #fabb04;
             font-weight: bold;
             text-align: center;
@@ -275,6 +300,55 @@
             padding-left: 1.5rem;
         }
 
+        .dual-tables {
+            padding: 1rem;
+        }
+
+        .dual-tables h3 {
+            background-color: #134f5c;
+            color: #fabb04;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 1.1rem;
+        }
+
+        .dual-table-container {
+            margin-bottom: 1rem;
+        }
+
+        .dual-table-left,
+        .dual-table-right {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .dual-table-left td,
+        .dual-table-left th,
+        .dual-table-right td,
+        .dual-table-right th {
+            background-color: transparent !important;
+        }
+
+        .multi-tables {
+            padding: 1rem;
+        }
+
+        .multi-table-section h3 {
+            background-color: #134f5c;
+            color: #fabb04;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 1.1rem;
+        }
+
+        .multi-table-section .table {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .multi-table-section td,
+        .multi-table-section th {
+            background-color: transparent !important;
+        }
+
         @media (max-width: 768px) {
             .navbar-logo {
                 display: none;
@@ -287,7 +361,7 @@
             .home-hero-logo {
                 display: block;
                 max-width: 200px;
-                margin: 0 auto 2rem auto;
+                margin: 0 auto 0 auto;
             }
 
             .sheet-title {
@@ -338,11 +412,60 @@
                 min-width: 600px;
                 margin: 0 auto;
             }
+
+            .dual-tables .row {
+                flex-direction: column;
+            }
+
+            .dual-tables .col-md-6 {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .dual-tables h3 {
+                padding: 0.5rem 1rem;
+            }
+
+            .dual-table-container {
+                overflow-x: auto;
+                display: block;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .dual-table-left,
+            .dual-table-right {
+                min-width: 600px;
+                margin: 0 auto;
+            }
+
+            .welcome-card {
+                width: 122px !important;
+                height: 192px !important;
+                max-width: 122px;
+                max-height: 192px;
+            }
+
+            .multi-table-section h3 {
+                padding: 0.5rem 1rem;
+            }
+
+            .multi-table-section .table-responsive {
+                overflow-x: auto;
+                display: block;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .multi-table-section .table {
+                min-width: 600px;
+                margin: 0 auto;
+            }
         }
     </style>
 </head>
 <body>
-    <img src="static/images/logo_b.png" alt="K72 Logo" class="navbar-logo">
+    <img src="static/images/logo_b.png" alt="K72 Logo" class="navbar-logo" onclick="showSheet('welcome', 'HOME', 'K72 Realm')">
 
     <nav class="navbar navbar-dark navbar-custom sticky-top">
         <div class="container-fluid">
@@ -382,9 +505,9 @@
                         {% for sheet in sheets %}
                             {% if not sheet.structure.skip %}
                             <div class="col-auto">
-                                <div class="card welcome-card" style="background-image: url('static/images/cards/card-{{ '%02d' % ((card_index.value - 1) % 10 + 1) }}.png');" onclick="showSheet('sheet-{{ loop.index }}', '{{ sheet.name }}', '{{ sheet.structure.title|replace("'", "\\'") }}')">
+                                <div class="card welcome-card" style="background-image: url('static/images/cards/card-{{ '%02d' % ((card_index.value - 1) % 14 + 1) }}.png');" onclick="showSheet('sheet-{{ loop.index }}', '{{ sheet.name }}', '{{ sheet.structure.title|replace("'", "\\'") }}')">
                                     <div class="card-body">
-                                        <h5 class="card-title">{{ sheet.structure.title }}</h5>
+                                        <h5 class="card-title">{{ sheet.structure.title|replace('~', '')|trim }}</h5>
                                     </div>
                                 </div>
                                 {% set card_index.value = card_index.value + 1 %}
@@ -401,6 +524,23 @@
                 <div class="tab-pane fade" id="sheet-{{ loop.index }}" role="tabpanel">
                     <div class="sheet-content" style="{% if sheet.structure.sheet_bg_color %}background-color: {{ sheet.structure.sheet_bg_color }};{% endif %}">
                         <h2 class="sheet-title" style="{% if sheet.structure.title_bg_color %}background-color: {{ sheet.structure.title_bg_color }};{% endif %}{% if sheet.structure.title_text_color %}color: {{ sheet.structure.title_text_color }};{% endif %}">{{ sheet.structure.title }}</h2>
+
+                        <!-- INFO and WARN notes at top -->
+                        {% if sheet.structure.info_notes %}
+                        <div class="alert alert-info mx-3 mb-3">
+                            {% for note in sheet.structure.info_notes %}
+                            <p class="mb-1">{{ note }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if sheet.structure.warn_notes %}
+                        <div class="alert alert-warning mx-3 mb-3">
+                            {% for note in sheet.structure.warn_notes %}
+                            <p class="mb-1">{{ note }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
 
                         {% if sheet.structure.type == 'markdown' %}
                             <!-- Markdown Content -->
@@ -525,6 +665,103 @@
                                     </div>
                                 </div>
                             </div>
+
+                        {% elif sheet.structure.type == 'dual_table' %}
+                            <!-- Dual Table Content - Side by Side Tables -->
+                            <div class="dual-tables">
+                                <div class="row">
+                                    <!-- Table 1 -->
+                                    <div class="col-md-6">
+                                        <h3 class="text-center mb-3">{{ sheet.structure.table1_title }}</h3>
+                                        {% if sheet.structure.table1_data %}
+                                        <div class="table-responsive dual-table-container">
+                                            <table class="table table-sm table-bordered data-table dual-table-left">
+                                                <tbody>
+                                                    {% for row in sheet.structure.table1_data %}
+                                                    <tr>
+                                                        {% for cell in row %}
+                                                        <td style="{% if cell.bg_color %}background-color: {{ cell.bg_color }};{% endif %}{% if cell.text_color %}color: {{ cell.text_color }};{% endif %}{% if cell.bold %}font-weight: bold;{% endif %}{% if cell.italic %}font-style: italic;{% endif %}font-size: {{ cell.font_size }}pt;font-family: '{{ cell.font_family }}', Arial, sans-serif;">
+                                                            {{ cell.value }}
+                                                        </td>
+                                                        {% endfor %}
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Table 2 -->
+                                    <div class="col-md-6">
+                                        <h3 class="text-center mb-3">{{ sheet.structure.table2_title }}</h3>
+                                        {% if sheet.structure.table2_data %}
+                                        <div class="table-responsive dual-table-container">
+                                            <table class="table table-sm table-bordered data-table dual-table-right">
+                                                <tbody>
+                                                    {% for row in sheet.structure.table2_data %}
+                                                    <tr>
+                                                        {% for cell in row %}
+                                                        <td style="{% if cell.bg_color %}background-color: {{ cell.bg_color }};{% endif %}{% if cell.text_color %}color: {{ cell.text_color }};{% endif %}{% if cell.bold %}font-weight: bold;{% endif %}{% if cell.italic %}font-style: italic;{% endif %}font-size: {{ cell.font_size }}pt;font-family: '{{ cell.font_family }}', Arial, sans-serif;">
+                                                            {{ cell.value }}
+                                                        </td>
+                                                        {% endfor %}
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Notes Section -->
+                            {% if sheet.structure.notes %}
+                            <div class="notes-section mx-3 mt-3">
+                                <h5>Notes</h5>
+                                {% for note in sheet.structure.notes %}
+                                    <p>{{ note }}</p>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                        {% elif sheet.structure.type == 'multi_table' %}
+                            <!-- Multi-Table Content - Multiple Tables Stacked -->
+                            <div class="multi-tables">
+                                {% for table in sheet.structure.tables %}
+                                <div class="multi-table-section mb-4">
+                                    <h3 class="text-center mb-3">{{ table.title }}</h3>
+                                    {% if table.data %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-bordered data-table">
+                                            <tbody>
+                                                {% for row in table.data %}
+                                                <tr>
+                                                    {% for cell in row %}
+                                                    <td style="{% if cell.bg_color %}background-color: {{ cell.bg_color }};{% endif %}{% if cell.text_color %}color: {{ cell.text_color }};{% endif %}{% if cell.bold %}font-weight: bold;{% endif %}{% if cell.italic %}font-style: italic;{% endif %}font-size: {{ cell.font_size }}pt;font-family: '{{ cell.font_family }}', Arial, sans-serif;">
+                                                        {{ cell.value }}
+                                                    </td>
+                                                    {% endfor %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Bottom Notes Section -->
+                            {% if sheet.structure.notes %}
+                            <div class="notes-section mx-3 mt-3">
+                                <h5>Notes</h5>
+                                {% for note in sheet.structure.notes %}
+                                    <p>{{ note }}</p>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
 
                         {% endif %}
                     </div>

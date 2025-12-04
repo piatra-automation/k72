@@ -3,11 +3,13 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches:
-      - main
+      - master
   workflow_dispatch:  # Allow manual trigger
+  repository_dispatch:  # Allow external webhook trigger
+    types: [sheet-updated]
   schedule:
-    # Run daily at 6 AM UTC to refresh data from Google Sheets
-    - cron: '0 6 * * *'
+    # Run every 2 hours to refresh data from Google Sheets
+    - cron: '0 */2 * * *'
 
 permissions:
   contents: read
@@ -37,7 +39,7 @@ jobs:
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Install dependencies
-        run: poetry install --no-interaction
+        run: poetry install --no-root --no-interaction
 
       - name: Create credentials file
         run: |

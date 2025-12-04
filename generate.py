@@ -147,6 +147,38 @@ def extract_theme_colors(sheets):
     }
 
 
+def extract_notes_from_table(table_data):
+    """Extract INFO:, WARN:, and NOTE: tagged cells from table data
+
+    Returns tuple: (filtered_table_data, info_notes, warn_notes, bottom_notes)
+    """
+    info_notes = []
+    warn_notes = []
+    bottom_notes = []
+    filtered_data = []
+
+    for row in table_data:
+        # Check if any cell in row contains a note tag
+        row_has_note = False
+        for cell in row:
+            value = cell['value'].strip()
+            if value.startswith('INFO:'):
+                info_notes.append(value[5:].strip())
+                row_has_note = True
+            elif value.startswith('WARN:'):
+                warn_notes.append(value[5:].strip())
+                row_has_note = True
+            elif value.startswith('NOTE:'):
+                bottom_notes.append(value[5:].strip())
+                row_has_note = True
+
+        # Only keep row if it doesn't contain note tags
+        if not row_has_note:
+            filtered_data.append(row)
+
+    return filtered_data, info_notes, warn_notes, bottom_notes
+
+
 def remove_blank_columns(table_data):
     """Remove columns where all cells are blank"""
     if not table_data:
@@ -176,6 +208,96 @@ def remove_blank_columns(table_data):
         filtered_data.append(filtered_row)
 
     return filtered_data
+
+
+def extract_dual_table_structure(cells, title, sheet_bg_color, title_bg_color, title_text_color):
+    """Extract dual-table structure where two tables are side-by-side separated by blank column"""
+
+    # Row 5 (index 5) contains the table titles
+    # Row 7 (index 7) contains the column headers
+    # Row 8+ (index 8+) contains the data
+
+    table1_title = ""
+    table2_title = ""
+
+    if len(cells) > 5:
+        row5 = cells[5]
+        # Find non-empty cells in row 5 for table titles
+        for i, cell in enumerate(row5):
+            val = cell['value'].strip()
+            if val and not table1_title:
+                table1_title = val
+            elif val and table1_title:
+                table2_title = val
+                break
+
+    # Find the split column (blank column between tables)
+    # Look at header row (row 7, index 7) to find blank columns
+    split_col = None
+    if len(cells) > 7:
+        header_row = cells[7]
+        found_first_table = False
+        for i, cell in enumerate(header_row):
+            if i == 0:  # Skip column A
+                continue
+            if cell['value'].strip():
+                found_first_table = True
+            elif found_first_table and not cell['value'].strip():
+                # Found blank column after first table
+                # Check a few more columns to find where second table starts
+                for j in range(i+1, len(header_row)):
+                    if header_row[j]['value'].strip():
+                        split_col = j
+                        break
+                break
+
+    # Extract table 1 (left side)
+    table1_data = []
+    if len(cells) > 7 and split_col:
+        for row_idx in range(7, len(cells)):
+            row = cells[row_idx]
+            row_data = [cell for cell in row[1:split_col]]  # Skip column A, up to split
+            # Only include rows with at least one non-empty cell
+            if any(cell['value'].strip() for cell in row_data):
+                table1_data.append(row_data)
+
+    # Extract table 2 (right side)
+    table2_data = []
+    if len(cells) > 7 and split_col:
+        for row_idx in range(7, len(cells)):
+            row = cells[row_idx]
+            row_data = [cell for cell in row[split_col:]]  # From split to end
+            # Only include rows with at least one non-empty cell
+            if any(cell['value'].strip() for cell in row_data):
+                table2_data.append(row_data)
+
+    # Extract notes from both tables
+    table1_data, table1_info, table1_warn, table1_notes = extract_notes_from_table(table1_data)
+    table2_data, table2_info, table2_warn, table2_notes = extract_notes_from_table(table2_data)
+
+    # Combine notes from both tables
+    info_notes = table1_info + table2_info
+    warn_notes = table1_warn + table2_warn
+    bottom_notes = table1_notes + table2_notes
+
+    # Remove blank columns from each table
+    table1_data = remove_blank_columns(table1_data)
+    table2_data = remove_blank_columns(table2_data)
+
+    return {
+        'type': 'dual_table',
+        'title': title,
+        'table1_title': table1_title,
+        'table1_data': table1_data,
+        'table2_title': table2_title,
+        'table2_data': table2_data,
+        'info_notes': info_notes,
+        'warn_notes': warn_notes,
+        'notes': bottom_notes,
+        'sheet_bg_color': sheet_bg_color,
+        'title_bg_color': title_bg_color,
+        'title_text_color': title_text_color
+    }
 
 
 def extract_shell_structure(cells, title, sheet_bg_color, title_bg_color, title_text_color):
@@ -404,27 +526,27 @@ def extract_sheet_structure(sheet_name, cells, raw_data):
     if sheet_name.upper() == 'SHELL':
         return extract_shell_structure(cells, title, sheet_bg_color, title_bg_color, title_text_color)
 
-    # Table sheets (ALLIS, RULES, FORT, etc.)
+    # Dual-table sheets (LDRS, FORT, LICH)
+    if sheet_name.upper() in ['LDRS', 'FORT', 'LICH']:
+        return extract_dual_table_structure(cells, title, sheet_bg_color, title_bg_color, title_text_color)
+
+    # Table sheets (ALLIS, RULES, etc.)
     # Data starts at row 6 (index 5), column B (index 1)
     table_data = []
-    notes = []
 
     if len(cells) > 5:
-        # Find where table ends (look for empty rows or notes section)
+        # Collect all data rows
         data_rows = cells[5:]  # Skip first 5 rows
 
         for row in data_rows:
             row_data = [cell for cell in row[1:]]  # Skip column A
 
-            # Check if this is a data row or notes (heuristic: if first cell is empty, might be notes)
-            first_cell = row_data[0]['value'].strip() if row_data else ''
-
-            if not first_cell and any(cell['value'].strip() for cell in row_data):
-                # Likely notes section
-                notes.extend([cell['value'] for cell in row_data if cell['value'].strip()])
-            elif first_cell:
-                # Data row
+            # Include row if it has any non-empty cell
+            if any(cell['value'].strip() for cell in row_data):
                 table_data.append(row_data)
+
+    # Extract notes from table data
+    table_data, info_notes, warn_notes, bottom_notes = extract_notes_from_table(table_data)
 
     # Remove blank columns
     table_data = remove_blank_columns(table_data)
@@ -447,11 +569,101 @@ def extract_sheet_structure(sheet_name, cells, raw_data):
         'type': 'table',
         'title': title or sheet_name,
         'data': table_data,
-        'notes': notes,
+        'info_notes': info_notes,
+        'warn_notes': warn_notes,
+        'notes': bottom_notes,
         'sheet_bg_color': sheet_bg_color,
         'title_bg_color': title_bg_color,
         'title_text_color': title_text_color
     }
+
+
+def group_multi_part_sheets(sheets):
+    """Group sheets with naming pattern NAME_1, NAME_2, etc. into multi-part sheets"""
+    import re
+
+    # Pattern to match NAME_N where N is a number
+    pattern = re.compile(r'^(.+)_(\d+)$')
+
+    # Group sheets by base name
+    groups = {}
+    standalone_sheets = []
+
+    for sheet in sheets:
+        match = pattern.match(sheet['name'])
+        if match:
+            base_name = match.group(1)
+            part_num = int(match.group(2))
+
+            if base_name not in groups:
+                groups[base_name] = []
+            groups[base_name].append((part_num, sheet))
+        else:
+            standalone_sheets.append(sheet)
+
+    # Create multi-part sheet structures
+    result_sheets = standalone_sheets.copy()
+
+    for base_name, parts in groups.items():
+        # Sort by part number
+        parts.sort(key=lambda x: x[0])
+
+        # Get title and colors from first part
+        first_sheet = parts[0][1]
+        first_structure = first_sheet['structure']
+
+        # Collect all table data and notes from parts
+        tables = []
+        all_info_notes = []
+        all_warn_notes = []
+        all_bottom_notes = []
+
+        for part_num, sheet in parts:
+            structure = sheet['structure']
+            if structure.get('type') == 'table' and structure.get('data'):
+                # Use individual sheet title if different from first part, otherwise use "Part N"
+                part_title = structure.get('title', base_name)
+                first_title = first_structure.get('title', base_name)
+
+                if part_title == first_title or part_title == base_name:
+                    display_title = f"{first_title} - Part {part_num}"
+                else:
+                    display_title = part_title
+
+                tables.append({
+                    'title': display_title,
+                    'data': structure['data']
+                })
+
+                # Collect notes from this part
+                all_info_notes.extend(structure.get('info_notes', []))
+                all_warn_notes.extend(structure.get('warn_notes', []))
+                all_bottom_notes.extend(structure.get('notes', []))
+
+        # Create multi-part structure
+        multi_structure = {
+            'type': 'multi_table',
+            'title': first_structure.get('title', base_name),
+            'tables': tables,
+            'info_notes': all_info_notes,
+            'warn_notes': all_warn_notes,
+            'notes': all_bottom_notes,
+            'sheet_bg_color': first_structure.get('sheet_bg_color'),
+            'title_bg_color': first_structure.get('title_bg_color'),
+            'title_text_color': first_structure.get('title_text_color'),
+            'skip': False
+        }
+
+        # Create merged sheet
+        result_sheets.append({
+            'name': base_name,
+            'cells': first_sheet['cells'],
+            'merges': first_sheet['merges'],
+            'raw_data': first_sheet['raw_data'],
+            'structure': multi_structure
+        })
+
+    return result_sheets
 
 
 def fetch_all_sheets_data(client, spreadsheet_id):
@@ -468,6 +680,10 @@ def fetch_all_sheets_data(client, spreadsheet_id):
         sheet_properties = sheet.get('properties', {})
         sheet_id = sheet_properties.get('sheetId')
         sheet_title = sheet_properties.get('title')
+
+        # Skip sheets starting with underscore
+        if sheet_title.startswith('_'):
+            continue
 
         # Get the worksheet
         worksheet = spreadsheet.worksheet(sheet_title)
@@ -547,6 +763,9 @@ def fetch_all_sheets_data(client, spreadsheet_id):
             'raw_data': data,
             'structure': structure
         })
+
+    # Group multi-part sheets (e.g., QUAD_1, QUAD_2 -> QUAD)
+    all_sheets = group_multi_part_sheets(all_sheets)
 
     return all_sheets
 

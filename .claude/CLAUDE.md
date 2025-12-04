@@ -66,6 +66,22 @@ All sheets follow this layout:
 - Rows 3-5: Blank rows
 - Row 6+: Data begins
 
+**Sheet Naming:**
+- Sheets starting with underscore (`_NAME`) are ignored and not processed
+- Multi-part sheets use pattern `NAME_1`, `NAME_2`, etc. and are combined into single page `NAME`
+  - All parts must be standard table sheets with data starting at row 6
+  - Title and colors taken from first part (NAME_1)
+  - Each part rendered as separate table on the combined page
+  - Useful for splitting complex pages into easier-to-parse sections
+
+**Note Tags:**
+- Cells starting with `INFO:` are extracted and displayed at top of page in blue info box
+- Cells starting with `WARN:` are extracted and displayed at top of page in yellow warning box
+- Cells starting with `NOTE:` are extracted and displayed at bottom of page in notes section
+- Rows containing note-tagged cells are removed from table data
+- Multiple notes of same type are combined and displayed together
+- Works in all sheet types: table, dual_table, multi_table
+
 **Sheet Types:**
 - **WELCOME**: Skipped, custom landing page generated instead (also used for color theming)
 - **INTRO**: Markdown content rendered from cells
@@ -81,6 +97,12 @@ All sheets follow this layout:
     - 6 groups (G1-G6) with 3 players each (A, B, C)
     - Includes NOTE section and RESEARCH PLAN list
     - Mobile: Centered with horizontal scroll
+- **Dual-table sheets** (LDRS, FORT, LICH): Two side-by-side tables separated by blank column
+  - Row 5 (index 5): Table titles for both tables
+  - Row 7 (index 7): Column headers for each table
+  - Row 8+ (index 8+): Data rows
+  - Blank column separates the two tables
+  - Mobile: Tables stack vertically with horizontal scroll, centered with overflow on both sides
 - **Table sheets**: Tabular data with optional notes section at bottom
 
 ### Smart Template System

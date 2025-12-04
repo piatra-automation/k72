@@ -1,0 +1,4 @@
+- make NOTES: and NOTE: interchangeable
+- PAGE_1 titles should come from tables not inferred/constructed
+- merged sheets lose their position in the queue
+- reduce the padding around cards on mobile

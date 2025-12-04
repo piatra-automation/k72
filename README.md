@@ -81,9 +81,12 @@ This pulls the latest data from Google Sheets and generates HTML in the `docs/` 
 
 The site automatically rebuilds and deploys when:
 
-- Code is pushed to `main` branch
-- Scheduled daily at 6 AM UTC (configurable in `.github/workflows/deploy.yml`)
+- Code is pushed to `master` branch
+- Scheduled every 2 hours (configurable in `.github/workflows/deploy.yml`)
+- Sheet is edited (via Google Apps Script webhook - optional, see setup docs)
 - Manually triggered via GitHub Actions
+
+**📘 For automatic rebuilds on sheet edits, see [docs/AUTO_REBUILD_SETUP.md](docs/AUTO_REBUILD_SETUP.md)**
 
 ## Project Structure
 
