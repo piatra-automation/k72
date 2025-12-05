@@ -43,7 +43,7 @@ jobs:
 
       - name: Create credentials file
         run: |
-          echo "${{ secrets.GOOGLE_CREDENTIALS }}" > service-account-key.json
+          echo "${{ secrets.GOOGLE_CREDENTIALS }}" | base64 -d > service-account-key.json
 
       - name: Create .env file
         run: |
